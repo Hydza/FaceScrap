@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en" data-boot="pending">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="sidepanel.css" />
+    <title>FaceScrap</title>
+  </head>
+  <body>
+    <section id="consent" class="consent" hidden aria-labelledby="consent-title">
+      <img src="icons/logo.svg" width="42" height="42" alt="" />
+      <p class="consent-brand">FaceScrap</p>
+      <h1 id="consent-title" data-i18n="consentTitle">Choose when detection starts</h1>
+      <p data-i18n="consentBody">When enabled, FaceScrap inspects photos, videos, page data and media requests loaded on Facebook to show media you can save. Detection continues on permitted Facebook pages while the extension is enabled.</p>
+      <p data-i18n="consentStorage">Media links and download receipts stay in this browser session. Preferences and technical diagnostics are stored locally. Thumbnails, playback and downloads contact Facebook and its CDN. Nothing is sent to a FaceScrap server.</p>
+      <p><a class="privacy-link" href="../PRIVACY.html" target="_blank" rel="noopener" data-i18n="privacyLink">Privacy policy</a></p>
+      <button id="consent-accept" class="consent-accept" type="button" data-i18n="consentAccept">Agree and enable detection</button>
+      <p class="consent-note" data-i18n="consentNote">Detection is off until you agree. You can close this panel without enabling it. Disable or uninstall the extension to stop detection later.</p>
+      <p id="consent-error" role="alert" hidden></p>
+    </section>
+    <div id="app" class="app" data-view="now" inert aria-hidden="true" aria-busy="true">
+      <header class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <!-- Shared source for the panel mark and generated toolbar icons. -->
+          <img src="icons/logo.svg" width="26" height="26" alt="" />
+        </span>
+        <span class="brand-name">FaceScrap</span>
+        <span id="now-live" class="status-pill is-idle" role="status">
+          <i class="status-dot" aria-hidden="true"></i><span id="now-live-text"></span>
+        </span>
+      </header>
+
+      <!-- Asynchronous status and interrupting error regions. -->
+      <p id="degraded" class="banner" role="status" hidden data-i18n="bannerDegraded">
+        This browser can't merge audio and video: HD saves as video only. Use Chrome or Edge to include audio.
+      </p>
+      <p id="fatal" class="banner banner-error" role="alert" hidden></p>
+
+      <section id="view-now" class="view view-now">
+        <!-- First-run guidance and passive-capture notice. -->
+        <div id="now-empty" class="empty">
+          <span class="empty-mark" aria-hidden="true"></span>
+          <div>
+            <h2 data-i18n="nowEmptyTitle">No media selected</h2>
+            <p data-i18n="nowEmptyBody">
+              Open a photo or play a video on this tab to see it here.
+            </p>
+          </div>
+          <div class="empty-actions">
+            <button id="now-empty-lib" class="btn-quiet-wide" type="button" data-i18n="nowEmptyToLibrary">
+              See what is captured on this tab
+            </button>
+          </div>
+          <p class="empty-promise" data-i18n="nowEmptyPromise">Media detection stays in this browser. Files download only when you choose to save.</p>
+        </div>
+
+        <div id="now-content" class="now" hidden>
+          <div class="head-line">
+            <h2 data-i18n="nowStatus">Now playing</h2>
+            <span id="now-pieces" class="head-note"></span>
+          </div>
+
+          <div id="now-preview" class="preview">
+            <div class="preview-chips">
+              <span id="now-badge" class="media-badge"></span>
+              <span id="now-dur" class="media-dur"></span>
+            </div>
+            <button id="now-play" class="preview-play" type="button" aria-controls="now-video" data-i18n-aria="nowPlayVideo" hidden></button>
+            <video id="now-video" class="preview-video" controls playsinline preload="none" tabindex="0" data-i18n-aria="nowVideoPlayer" hidden></video>
+            <div id="now-veil" class="preview-veil" hidden></div>
+            <div class="preview-scrim" aria-hidden="true"></div>
+            <div id="now-foot" class="preview-foot">
+              <p id="now-format" class="preview-format"></p>
+              <span id="now-audio" class="audio-pill"></span>
+            </div>
+            <!-- Overlay progress without displacing media controls. -->
+            <div id="now-progress" class="preview-progress" hidden>
+              <!-- The phase labels both the status and indeterminate progress bar. -->
+              <div class="progress-line" role="status">
+                <p id="now-progress-label" class="progress-label"></p>
+                <p id="now-progress-pct" class="progress-pct"></p>
+              </div>
+              <div class="progress-track" role="progressbar" aria-labelledby="now-progress-label">
+                <div class="progress-fill is-indeterminate"></div>
+              </div>
+            </div>
+          </div>
+
+          <p id="now-playback-status" class="playback-status" role="status" hidden></p>
+
+          <div id="now-quality" class="quality">
+            <div class="quality-head">
+              <span id="now-quality-label" class="quality-label" data-i18n="videoQuality">Resolution</span>
+              <span id="now-qcount" class="quality-count"></span>
+            </div>
+            <!-- Fixed-height trigger with a floating list of available representations. -->
+            <div class="picker">
+              <button
+                id="now-qtrigger"
+                class="picker-trigger"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-controls="now-qlist"
+                aria-labelledby="now-quality-label now-qlabel"
+              >
+                <span id="now-qlabel" class="picker-label"></span>
+                <span id="now-qdims" class="picker-dims"></span>
+                <span id="now-qsize" class="picker-size"></span>
+                <span class="picker-caret" aria-hidden="true"></span>
+              </button>
+              <div id="now-qlist" class="picker-list" role="listbox" data-i18n-aria="ariaResolutionList" hidden>
+                <div class="picker-edge" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="now-download" class="btn-primary" type="button"></button>
+
+          <div class="now-dest">
+            <span id="now-dest" class="now-dest-text"></span>
+            <button id="now-saveas" class="link-btn" type="button" data-i18n="saveAs">Save as…</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-grid" class="view view-grid" hidden>
+        <div class="grid-head">
+          <h2 id="grid-title"></h2>
+          <span id="grid-count" class="head-note" role="status"></span>
+          <button id="select-all" class="link-btn" type="button" data-i18n="selectAll">Select all</button>
+          <button id="open-folder" class="link-btn link-accent" type="button" hidden data-i18n="openFolder">
+            Open folder ↗
+          </button>
+        </div>
+
+        <div class="grid-tools">
+          <nav id="filters" class="seg seg-strip" data-i18n-aria="ariaFilters" aria-label="Media filters">
+            <button type="button" data-filter="all" aria-pressed="true"><span data-i18n="filterAll">All</span><span class="filter-count" aria-hidden="true"></span></button>
+            <button type="button" data-filter="video" aria-pressed="false"><span data-i18n="filterVideos">Videos</span><span class="filter-count" aria-hidden="true"></span></button>
+            <button type="button" data-filter="image" aria-pressed="false"><span data-i18n="filterImages">Images</span><span class="filter-count" aria-hidden="true"></span></button>
+          </nav>
+          <button
+            id="density"
+            class="icon-btn icon-density"
+            type="button"
+            data-i18n-aria="ariaGridDensity"
+            data-i18n-title="ariaGridDensity"
+            aria-label="Grid density"
+          ></button>
+        </div>
+
+        <div class="library-controls">
+          <div class="media-search search-field">
+            <input id="media-search" type="search" maxlength="200" autocomplete="off" spellcheck="false" data-i18n-placeholder="mediaSearch" data-i18n-aria="mediaSearch" aria-label="Search type, resolution or filename" placeholder="Search type, resolution or filename" aria-controls="list" />
+            <button id="media-search-clear" class="media-search-clear" type="button" hidden data-i18n-aria="clearMediaSearch" aria-label="Clear search">×</button>
+          </div>
+          <label class="media-sort" for="media-sort">
+            <span id="media-sort-label" data-i18n="mediaSort">Order</span>
+            <select id="media-sort" aria-labelledby="media-sort-label" aria-controls="list">
+              <option value="newest" data-i18n="orderNewest">Newest</option>
+              <option value="oldest" data-i18n="orderOldest">Oldest</option>
+              <option value="resolution" data-i18n="orderResolution">Resolution ↓</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Keep the replaced grid silent; #grid-count announces item-count changes. -->
+        <main id="list" class="grid"></main>
+        <div id="grid-empty" class="empty" hidden>
+          <span class="empty-mark" aria-hidden="true"></span>
+          <div>
+            <h2 id="grid-empty-title"></h2>
+            <p id="grid-empty-body"></p>
+          </div>
+          <button id="grid-reset" class="btn-quiet-wide grid-reset" type="button" hidden data-i18n="resetMediaFilters">Reset filters</button>
+        </div>
+        <span id="scroll-more" class="scroll-pill" aria-hidden="true" hidden data-i18n="scrollForMore">
+          Scroll for more ↓
+        </span>
+
+        <div id="tray" class="tray" hidden>
+          <div class="tray-text">
+            <p id="tray-count" class="tray-count"></p>
+            <p id="tray-meta" class="tray-meta"></p>
+            <p id="tray-hidden" class="tray-hidden" role="status" hidden></p>
+          </div>
+          <!-- Bulk deselection appears above three picks. -->
+          <button id="clear-picks" class="btn-outline" type="button" hidden data-i18n="deselectAll">
+            Deselect all
+          </button>
+          <button id="bulk-dl" class="btn-accent" type="button" aria-describedby="tray-count tray-hidden"></button>
+        </div>
+      </section>
+
+      <div id="settings" class="settings-sheet" role="region" aria-labelledby="settings-title" hidden>
+        <div class="settings-head">
+          <h2 id="settings-title" data-i18n="settings">Settings</h2>
+          <span class="head-note" data-i18n="settingsAutosave">saved as you go</span>
+          <button id="settings-close" class="settings-close" type="button" data-i18n-aria="titleCloseSettings" aria-label="Close"></button>
+        </div>
+
+        <div class="settings-search">
+          <div class="search-field">
+            <input
+              id="set-search"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              data-i18n-placeholder="settingsSearch"
+              data-i18n-aria="settingsSearch"
+              aria-label="Search settings"
+              placeholder="Search settings"
+            />
+            <span class="kbd" aria-hidden="true" data-i18n="settingsSearchKbd">Ctrl K</span>
+          </div>
+        </div>
+
+        <!-- Four passive settings pages; media archives would violate passive capture. -->
+        <!-- Toggle buttons use the same pressed-state pattern as views and filters. -->
+        <nav id="set-tabs" class="seg seg-tabs" data-i18n-aria="ariaSetTabs" aria-label="Settings pages">
+          <button type="button" data-tab="general" aria-pressed="true" data-i18n="tabGeneral">General</button>
+          <button type="button" data-tab="look" aria-pressed="false" data-i18n="tabLook">Look</button>
+          <button type="button" data-tab="keys" aria-pressed="false" data-i18n="tabKeys">Keys</button>
+          <button type="button" data-tab="advanced" aria-pressed="false" data-i18n="tabAdvanced">Advanced</button>
+        </nav>
+
+        <div id="set-body" class="settings-body">
+          <div class="set-page" data-page="general">
+            <p class="set-label" data-i18n="settingsDownloads">Downloads</p>
+            <div class="set-card">
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-quality" class="set-title" data-i18n="settingsQuality">Quality</span><span class="set-hint" data-i18n="settingsQualityHint">Highest keeps the best representation the post offers.</span></span><div class="seg" data-seg="quality" role="group" aria-labelledby="label-set-quality"><button type="button" data-value="highest" aria-pressed="true" data-i18n="qualityHighest">Highest</button><button type="button" data-value="lowest" aria-pressed="false" data-i18n="qualityLowest">Lowest</button><button type="button" data-value="ask" aria-pressed="false" data-i18n="qualityAsk">Ask</button></div></div>
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-subfolder" class="set-title" data-i18n="settingsSubfolder">Save into FaceScrap/</span><span class="set-hint" data-i18n="settingsSubfolderHint">Keeps files out of the Downloads root</span></span><label class="switch"><input id="set-subfolder" type="checkbox" aria-labelledby="label-set-subfolder" /><span class="track"></span></label></div>
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-direct" class="set-title" data-i18n="settingsDirect">Direct download</span><span class="set-hint" data-i18n="settingsDirectHint">Skips the audio merge · may arrive muted</span></span><label class="switch"><input id="set-direct" type="checkbox" aria-labelledby="label-set-direct" /><span class="track"></span></label></div>
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-inpage" class="set-title" data-i18n="settingsInPage">Button on the video</span><span class="set-hint" data-i18n="settingsInPageHint">Adds nothing to the page when off</span></span><label class="switch"><input id="set-inpage" type="checkbox" aria-labelledby="label-set-inpage" /><span class="track"></span></label></div>
+            </div>
+
+            <p class="set-label" data-i18n="settingsLangTheme">Language &amp; theme</p>
+            <div class="set-card">
+              <div class="set-row" data-search><span class="set-copy"><span id="label-lang" class="set-title" data-i18n="settingsLanguage">Language</span><span class="set-hint" data-i18n="settingsLanguageHint">Auto follows the browser.</span></span><div id="lang" class="seg" role="group" aria-labelledby="label-lang"><button type="button" data-lang="auto" aria-pressed="false" data-i18n="langAuto">Auto</button><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="es" aria-pressed="false">ES</button></div></div>
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-theme" class="set-title" data-i18n="settingsTheme">Theme</span><span id="hint-set-theme" class="set-hint" data-i18n="settingsThemeHint">Follows Facebook, then your device</span></span><div class="seg" data-seg="theme" role="group" aria-labelledby="label-set-theme" aria-describedby="hint-set-theme"><button type="button" data-value="auto" aria-pressed="true" data-i18n="themeAuto">Auto</button><button type="button" data-value="light" aria-pressed="false" data-i18n="themeLight">Light</button><button type="button" data-value="dark" aria-pressed="false" data-i18n="themeDark">Dark</button></div></div>
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-order" class="set-title" data-i18n="settingsOrder">List order</span><span class="set-hint" data-i18n="settingsOrderHint">Which end of the capture list comes first.</span></span><div class="seg" data-seg="order" role="group" aria-labelledby="label-set-order"><button type="button" data-value="newest" aria-pressed="true" data-i18n="orderNewest">Newest</button><button type="button" data-value="oldest" aria-pressed="false" data-i18n="orderOldest">Oldest</button></div></div>
+            </div>
+          </div>
+
+          <div class="set-page" data-page="look" hidden>
+            <p class="set-label" data-i18n="settingsPanelLook">Panel appearance</p>
+            <div class="set-card">
+              <div class="set-row col" data-search><span class="set-copy"><span id="label-set-cols" class="set-title" data-i18n="settingsColumns">Grid</span><span class="set-hint" data-i18n="settingsColumnsHint">Thumbnails per row · changes Library</span></span><div class="seg seg-fill seg-mono" data-seg="cols" role="group" aria-labelledby="label-set-cols"><button type="button" data-value="1" aria-pressed="false">1×1</button><button type="button" data-value="2" aria-pressed="true">2×2</button><button type="button" data-value="3" aria-pressed="false">3×3</button><button type="button" data-value="4" aria-pressed="false">4×4</button></div></div>
+              <div class="set-row col" data-search><span class="set-copy"><span id="label-set-backdrop" class="set-title" data-i18n="settingsBackdrop">Background</span><span class="set-hint" data-i18n="settingsBackdropHint">Glass blurs what is behind the cards</span></span><div class="seg seg-fill" data-seg="backdrop" role="group" aria-labelledby="label-set-backdrop"><button type="button" data-value="solid" aria-pressed="true" data-i18n="backdropSolid">Solid</button><button type="button" data-value="frosted" aria-pressed="false" data-i18n="backdropFrosted">Frosted</button><button type="button" data-value="glass" aria-pressed="false" data-i18n="backdropGlass">Glass</button></div></div>
+              <div class="set-row col" data-search><span class="set-copy"><span id="label-set-corners" class="set-title" data-i18n="settingsCorners">Corners</span><span class="set-hint" data-i18n="settingsCornersHint">The radius every card and control shares</span></span><div class="seg seg-fill" data-seg="corners" role="group" aria-labelledby="label-set-corners"><button type="button" data-value="sharp" aria-pressed="false" data-i18n="cornersSharp">Sharp</button><button type="button" data-value="soft" aria-pressed="true" data-i18n="cornersSoft">Soft</button><button type="button" data-value="round" aria-pressed="false" data-i18n="cornersRound">Round</button></div></div>
+              <!-- The three swatch rows are built in settings-sheet.ts from ACCENTS and
+                   PANEL_TINTS, so the palette has one source. -->
+              <div class="set-row col" data-search>
+                <span class="set-copy"><span class="set-title" data-i18n="settingsColour">Colour</span><span class="set-hint" data-i18n="settingsColourHint">Accent for the controls, tint for the panel behind them</span></span>
+                <div class="swatch-groups">
+                  <div class="swatch-group">
+                    <span id="label-set-solid" class="swatch-group-label" data-i18n="swatchSolid">Solid</span>
+                    <div id="set-accent-solid" class="swatches" role="group" aria-labelledby="label-set-solid"></div>
+                  </div>
+                  <div class="swatch-group">
+                    <span id="label-set-gradient" class="swatch-group-label" data-i18n="swatchGradient">Gradient</span>
+                    <div id="set-accent-gradient" class="swatches" role="group" aria-labelledby="label-set-gradient"></div>
+                  </div>
+                  <div class="swatch-group">
+                    <span id="label-set-tint" class="swatch-group-label" data-i18n="swatchTint">Panel tint</span>
+                    <div id="set-tint" class="swatches" role="group" aria-labelledby="label-set-tint"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p class="set-label" data-i18n="settingsCustomBg">Your background</p>
+            <div class="set-card">
+              <div class="set-row" data-search>
+                <span class="set-copy"><span class="set-title" data-i18n="settingsBgImage">Image</span><span id="set-bg-state" class="set-hint"></span></span>
+                <span class="set-actions">
+                  <!-- A label wrapping the input is what gives the file picker a styled
+                       trigger; the input itself is unstylable and stays visually hidden. -->
+                  <label class="btn-quiet" role="button" tabindex="0"><span data-i18n="settingsBgPick">Choose…</span><input id="set-bg-file" type="file" accept="image/*" hidden /></label>
+                  <button id="set-bg-clear" class="btn-quiet" type="button" data-i18n="settingsBgClear">Remove</button>
+                </span>
+              </div>
+              <p id="set-bg-error" class="set-hint set-block set-error" role="status" hidden></p>
+              <p class="set-hint set-block" data-i18n="settingsCustomBgHint"></p>
+            </div>
+          </div>
+
+          <div class="set-page" data-page="keys" hidden>
+            <p class="set-label" data-i18n="settingsKeys">Keyboard shortcuts</p>
+            <div class="set-card">
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-keysenabled" class="set-title" data-i18n="settingsKeysEnabled">Keyboard control</span><span class="set-hint" data-i18n="settingsKeysEnabledHint">Turn off if the keys clash with an IME</span></span><label class="switch"><input id="set-keysenabled" type="checkbox" aria-labelledby="label-set-keysenabled" /><span class="track"></span></label></div>
+              <!-- Rows are built in settings-sheet.ts, one per KEY_ACTIONS entry, so the
+                   order and the set of bindable functions have exactly one source. -->
+              <div id="set-keys" class="keys-grid"></div>
+              <p id="set-keys-error" class="set-hint set-block set-error" role="status" hidden></p>
+              <div class="set-row" data-search><span class="set-copy"><span class="set-title" data-i18n="settingsKeysReset">Restore default keys</span><span class="set-hint" data-i18n="keyHint">Esc cancels a capture</span></span><button id="keys-reset" class="btn-quiet" type="button" data-i18n="keysReset">Reset</button></div>
+            </div>
+
+            <p class="set-label" data-i18n="settingsWhileBrowsing">While browsing</p>
+            <div class="set-card is-prose" data-search>
+              <p id="set-globalkey" class="set-prose"></p>
+            </div>
+          </div>
+
+          <div class="set-page" data-page="advanced" hidden>
+            <p class="set-label" data-i18n="settingsFileName">File name</p>
+            <div class="set-card is-prose">
+              <div class="set-row col" data-search>
+                <span id="label-set-template" class="set-title sr-only" data-i18n="settingsTemplate">Filename</span>
+                <input id="set-template" class="set-input" type="text" spellcheck="false" autocomplete="off" maxlength="200" aria-labelledby="label-set-template" aria-describedby="set-template-preview" />
+                <p id="set-template-preview" class="set-preview"><span class="set-preview-tag" data-i18n="settingsPreview">preview</span><span id="set-template-out" class="set-preview-out"></span></p>
+                <!-- Chips append a token at the cursor. Built in settings-sheet.ts from the
+                     same list downloadFilename substitutes, so the two cannot drift. -->
+                <span id="set-template-tokens" class="tokens"></span>
+              </div>
+            </div>
+
+            <p class="set-label" data-i18n="settingsCapture">Capture</p>
+            <div class="set-card">
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-videosonly" class="set-title" data-i18n="settingsVideosOnly">Videos only</span><span class="set-hint" data-i18n="settingsVideosOnlyHint">Hides photos · nothing is dropped</span></span><label class="switch"><input id="set-videosonly" type="checkbox" aria-labelledby="label-set-videosonly" /><span class="track"></span></label></div>
+              <div class="set-row col" data-search><span class="set-copy"><span id="label-set-minres" class="set-title" data-i18n="settingsMinRes">Minimum resolution</span><span class="set-hint" data-i18n="settingsMinResHint">An unmeasured video is never hidden</span></span><div class="seg seg-fill seg-mono" data-seg="minres" role="group" aria-labelledby="label-set-minres"><button type="button" data-value="0" aria-pressed="true" data-i18n="resNone">Off</button><button type="button" data-value="360" aria-pressed="false">360p</button><button type="button" data-value="720" aria-pressed="false">720p</button><button type="button" data-value="1080" aria-pressed="false">1080p</button></div></div>
+            </div>
+
+            <p class="set-label" data-i18n="settingsSavedData">Saved data</p>
+            <div class="set-card">
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-maxitems" class="set-title" data-i18n="settingsMaxItems">Max saved items</span><span id="hint-set-maxitems" class="set-hint"><span>0 = </span><span data-i18n="maxUnlimited">Unlimited</span></span></span><input id="set-maxitems" class="set-input set-number" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="16" autocomplete="off" spellcheck="false" aria-labelledby="label-set-maxitems" aria-describedby="hint-set-maxitems" /></div>
+              <div class="set-row" data-search><span class="set-copy"><span id="label-set-confirmclear" class="set-title" data-i18n="settingsConfirmClear">Confirm before clearing</span><span class="set-hint" data-i18n="settingsConfirmClearHint">Asks first, so one click cannot empty the list.</span></span><label class="switch"><input id="set-confirmclear" type="checkbox" aria-labelledby="label-set-confirmclear" /><span class="track"></span></label></div>
+              <div class="set-row" data-search><span class="set-copy"><span class="set-title" data-i18n="settingsClearList">Clear captured list</span><span class="set-hint" data-i18n="settingsClearHint">Library only · Saved stays</span></span><button id="clear" class="btn-danger" type="button" data-i18n="clear">Clear</button></div>
+            </div>
+
+            <p class="set-label" data-i18n="settingsDiagnostics">Diagnostics</p>
+            <div class="set-card">
+              <div class="set-row" data-search><span class="set-copy"><span class="set-title" data-i18n="settingsDiagReport">Diagnostic report</span><span class="set-hint" data-i18n="settingsDiagHint">Always recording · saved locally, never uploaded</span></span><button id="diag-export" class="btn-quiet" type="button" data-i18n="diagExport">Export report</button></div>
+            </div>
+          </div>
+
+          <p id="set-search-empty" class="set-hint set-block" role="status" hidden data-i18n="settingsSearchEmpty">
+            No setting matches that.
+          </p>
+
+          <div id="settings-footer" class="settings-footer">
+            <p><a class="privacy-link" href="../PRIVACY.html" target="_blank" rel="noopener" data-i18n="privacyLink">Privacy policy</a></p>
+            <p class="settings-by" data-i18n="settingsBy">by Hydza</p>
+            <p id="version" class="settings-version"></p>
+          </div>
+        </div>
+      </div>
+
+      <nav id="views" class="views" data-i18n-aria="ariaViews" aria-label="Views">
+        <button class="view-pill" type="button" data-view="now" aria-pressed="true"><span class="nav-icon nav-now" aria-hidden="true"></span><span data-i18n="viewNowPlaying">Now</span></button>
+        <button class="view-pill" type="button" data-view="library" aria-pressed="false"><span class="nav-icon nav-library" aria-hidden="true"></span><span data-i18n="viewLibrary">Library</span></button>
+        <button class="view-pill" type="button" data-view="saved" aria-pressed="false"><span class="nav-icon nav-saved" aria-hidden="true"></span><span data-i18n="viewSaved">Saved</span></button>
+        <button id="settings-open" class="view-pill" type="button" aria-controls="settings" aria-expanded="false" aria-pressed="false" data-i18n-title="titleSettings"><span class="nav-icon nav-settings" aria-hidden="true"></span><span data-i18n="settings">Settings</span></button>
+      </nav>
+    </div>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>

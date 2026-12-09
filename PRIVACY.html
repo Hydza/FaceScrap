@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaceScrap — Privacy policy</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.65 system-ui,sans-serif}body{margin:0 auto;padding:28px 20px;max-width:920px;overflow-wrap:anywhere}h1{font-size:1.75rem;line-height:1.3}h2{font-size:1.25rem;margin-top:2rem}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{border:1px solid #8886;text-align:left;vertical-align:top;padding:10px}th{background:#8882}a{color:LinkText}li{margin:.5rem 0}hr{margin:3rem 0;border:0;border-top:1px solid #8886}@media(max-width:480px){body{padding:20px 14px}table,tbody,thead,tr,th,td{display:block}thead{display:none}tr{margin:1rem 0}td{border-bottom:0}td:last-child{border-bottom:1px solid #8886}}
+</style></head><body><main>
+<h1 id="facescrap-privacy-policy">FaceScrap privacy policy</h1>
+<p>Last updated: October 1, 2026.</p>
+<p>FaceScrap detects photos and videos loaded while you browse Facebook so you can select and save them to your device. Processing and settings stay in your browser. FaceScrap does not operate a server that receives your captured media, files or diagnostic reports.</p>
+<p>Detection starts when you read the panel notice and select <strong>Agree and enable detection</strong>. You can close the panel without enabling it. After acceptance, detection continues on permitted Facebook pages while the extension is enabled. To stop it, disable or uninstall FaceScrap through your browser's extension settings.</p>
+<h2 id="information-used">Information used</h2>
+<table>
+<thead>
+<tr>
+<th>Information</th>
+<th>Purpose</th>
+<th>Storage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Loaded Facebook media: photo, video, audio and thumbnail URLs; available identifiers, dimensions, duration, quality and capture time</td>
+<td>Show media from the current tab, identify visible or playing media and prepare requested downloads</td>
+<td>Extension memory and session storage</td>
+</tr>
+<tr>
+<td>Tab information, navigation within Facebook and requests to its CDN</td>
+<td>Associate media with the correct tab and avoid mixing content during navigation</td>
+<td>Memory and session state; some technical events are included in local diagnostics</td>
+</tr>
+<tr>
+<td>Completed download receipts and auxiliary download state: media, type, time, available metadata, track URLs and filename</td>
+<td>Show each tab's Saved view and avoid repeated downloads</td>
+<td>Extension session storage</td>
+</tr>
+<tr>
+<td>Preferences, language and an optional panel background</td>
+<td>Remember settings and appearance</td>
+<td>Extension local storage</td>
+</tr>
+<tr>
+<td>Accepted notice version and acceptance time</td>
+<td>Remember that you enabled detection for that notice</td>
+<td>Extension local storage</td>
+</tr>
+<tr>
+<td>Technical counters, operational events and errors</td>
+<td>Diagnose detection, panel and download problems</td>
+<td>Extension local storage</td>
+</tr>
+</tbody>
+</table>
+<p>FaceScrap inspects page elements, embedded data and certain responses that Facebook already loads to detect media. This material may contain personal information within Facebook content. The extension retains the links and metadata needed for its features; it does not create a complete archive of visited pages.</p>
+<p>FaceScrap does not ask for a separate account, passwords, payment details or email access. It does not use Chrome Sync to send its preferences or captures to other devices.</p>
+<p>If you select a panel background image, FaceScrap stores a resized copy locally. It does not modify the original file or upload it to a service.</p>
+<h2 id="connections-and-files">Connections and files</h2>
+<p>Thumbnails and media are requested from Facebook and its <code>fbcdn.net</code> content delivery network. Displaying a thumbnail or playing a video in the panel may contact those servers before you download the media. Facebook receives normal connection information, such as your IP address and the requested resource, under its own policies.</p>
+<p>FaceScrap uses HTTPS media URLs. Direct downloads and images use browser mechanisms, which may send cookies according to browser rules. Requests for separate tracks to combine video and audio omit credentials, and the files are combined on your device. The extension also sets a Facebook referrer on CDN requests to access the media.</p>
+<p>FaceScrap does not send your captured media to a conversion, advertising or analytics service. Files are saved through your browser's download manager to the location you choose or configure.</p>
+<h2 id="diagnostics-and-voluntary-export">Diagnostics and voluntary export</h2>
+<p>Diagnostics are recorded locally while the extension runs. Up to 2,000 events are retained; older events are removed when the log reaches its storage limit. They are not automatically sent to the publisher.</p>
+<p>Exporting a report creates a file on your device containing the FaceScrap version, browser information, language, your settings (including filename templates), counters and technical events. It does not include your background image or the complete capture list. The log reduces URLs and identifiers, but does not guarantee an anonymous report. Review it before sharing. The extension does not send the report for you.</p>
+<h2 id="retention-and-removal">Retention and removal</h2>
+<ul>
+<li>Captures and visible Saved receipts belong to the tab's session. Closing the tab removes those lists. Auxiliary state used to avoid repeated downloads may remain until a later cleanup or the end of the session. All session storage is cleared when the browser restarts or the extension is disabled, reloaded or updated. Capacity limits may reduce these lists sooner.</li>
+<li>Clearing the Library removes that tab's captures and keeps its Saved receipts. It does not delete downloaded files, preferences or diagnostics.</li>
+<li>Local preferences, the acceptance record, the background and diagnostics survive browser restarts. You can change preferences and remove the background in Settings. Uninstalling the extension removes its browser storage.</li>
+<li>Downloaded files and exported reports remain on your device until you delete them. Browser download history and cache are managed through the browser itself.</li>
+</ul>
+<p>FaceScrap uses the browser's extension storage without adding its own encryption layer. Access to your browser profile and files depends on your device's protection.</p>
+<h2 id="limited-use">Limited use</h2>
+<p>FaceScrap limits data use to detecting, displaying and saving the media you choose, retaining preferences and diagnosing those features. It does not sell data or use it for advertising, commercial profiling or credit decisions. FaceScrap's use of user data adheres to the Limited Use restrictions of the Chrome Web Store User Data Policy.</p>
+
+</main></body></html>

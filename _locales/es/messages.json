@@ -1,0 +1,16 @@
+{
+  "extensionName": {
+    "message": "FaceScrap",
+    "description": "Nombre de la extensión"
+  },
+  "extensionDescription": {
+    "message": "Detecta fotos y vídeos cargados en Facebook para elegirlos y guardarlos en tu equipo."
+  },
+  "commandDownloadPlaying": {
+    "message": "Descargar lo que se está reproduciendo",
+    "description": "Keyboard shortcut listed in chrome://extensions/shortcuts"
+  },
+  "extensionActionTitle": {
+    "message": "Abrir FaceScrap"
+  }
+}

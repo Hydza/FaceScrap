@@ -1,0 +1,2028 @@
+/* Bundled Manrope variable font; MV3 CSP forbids remote fonts. */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("fonts/manrope-latin.woff2") format("woff2");
+}
+
+/* ── Tokens ───────────────────────────────────────────────────────────────────
+   Panel colors, elevations and radii resolve through these tokens. Panel tint owns
+   the canvas, surfaces and hairline together (see :root[data-tint]). */
+:root {
+  color-scheme: dark;
+  --tx: #eef1f5;              /* primary text */
+  --md: #9aa4b2;              /* secondary text, interactive chrome */
+  /* Static-label color. Graphite cards measure 4.36:1; all other surfaces meet AA. */
+  --ft: #7c828a;
+  --fld: #10141a;             /* field interiors */
+  --off: #3a3f46;             /* toggle off track */
+  --lv: #31d07f;              /* the live dot itself */
+  --lvt: #5fe0a0;             /* live text */
+  --lv-wash: rgba(49, 208, 127, 0.14);
+  --lv-line: rgba(49, 208, 127, 0.28);
+  --lv-wash-strong: rgba(49, 208, 127, 0.18);
+  --lv-line-strong: rgba(49, 208, 127, 0.34);
+  --lv-on-media: #8ff0c0;
+  --dg: #ff7b87;              /* danger / DRM */
+  --dg-wash: rgba(255, 123, 135, 0.14);
+  --ring: rgba(255, 255, 255, 0.1); /* field border */
+  --e1: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --e2: 0 -10px 24px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --e3: 0 18px 40px -12px rgba(0, 0, 0, 0.6);
+  --ei: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+  /* The floating picker sheet, and the ring the grid tiles wear. */
+  --sheet: rgba(16, 20, 27, 0.4);
+  --tile-ring: 0 0 0 1px rgba(255, 255, 255, 0.11), 0 8px 18px -8px rgba(0, 0, 0, 0.75);
+  --pill-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --media-frame-shadow: none;
+  --logo-glow: 0 6px 14px -6px rgba(var(--acrgb), 0.55);
+  --nav-wash: rgba(var(--acrgb), 0.13);
+  /* Five radii and nothing else. The corner family retunes all five together. */
+  --r1: 6px;                  /* chips, kbd hints, small badges */
+  --r2: 8px;                  /* segment buttons, list rows, thumbnails */
+  --r3: 10px;                 /* fields, picker trigger, icon buttons */
+  --r4: 12px;                 /* nav items, media tiles, primary button */
+  --r5: 14px;                 /* section cards, the media frame */
+  --pill: 999px;
+  --font: Manrope, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  /* JetBrains Mono when the device has it; the design's numbers only need a
+     tabular monospace, and MV3's CSP rules out fetching the webfont. */
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --media-wash: linear-gradient(150deg, #1d4ed8, #0ea5e9 55%, #0b3b7a);
+}
+/* fallow-ignore-next-line code-duplication -- Explicit and system light themes share tokens. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --tx: #101318;
+  --md: #57616d;
+  --ft: #59636e;
+  --fld: #f4f6f9;
+  --off: #c9ced4;
+  --lv: #127a4a;
+  --lvt: #0f6b41;
+  --lv-wash: rgba(18, 122, 74, 0.1);
+  --lv-line: rgba(18, 122, 74, 0.24);
+  --lv-wash-strong: rgba(18, 122, 74, 0.14);
+  --lv-line-strong: rgba(18, 122, 74, 0.3);
+  --lv-on-media: #8ff0c0;
+  --dg: #c8323f;
+  --dg-wash: rgba(200, 50, 63, 0.14);
+  --ring: #dfe4ea;
+  --e1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
+  --e2: 0 -10px 24px -14px rgba(16, 24, 40, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --e3: 0 16px 36px -12px rgba(16, 24, 40, 0.24);
+  --ei: inset 0 1px 2px rgba(16, 24, 40, 0.05);
+  --sheet: rgba(255, 255, 255, 0.5);
+  --tile-ring: 0 0 0 1px rgba(16, 19, 24, 0.12), 0 6px 16px -8px rgba(16, 19, 24, 0.32);
+  --pill-shadow: 0 6px 18px rgba(16, 19, 24, 0.18);
+  --media-frame-shadow: 0 1px 3px rgba(16, 19, 24, 0.16);
+  --logo-glow: 0 2px 10px rgba(var(--acrgb), 0.28);
+  --nav-wash: rgba(var(--acrgb), 0.1);
+}
+
+/* Match the system theme until data-theme supplies an explicit preference. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --ach: #0a5ae0;
+    --tx: #101318;
+    --md: #57616d;
+    --ft: #59636e;
+    --fld: #f4f6f9;
+    --off: #c9ced4;
+    --lv: #127a4a;
+    --lvt: #0f6b41;
+    --lv-wash: rgba(18, 122, 74, 0.1);
+    --lv-line: rgba(18, 122, 74, 0.24);
+    --lv-wash-strong: rgba(18, 122, 74, 0.14);
+    --lv-line-strong: rgba(18, 122, 74, 0.3);
+    --lv-on-media: #8ff0c0;
+    --dg: #c8323f;
+    --dg-wash: rgba(200, 50, 63, 0.14);
+    --ring: #dfe4ea;
+    --e1: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.05);
+    --e2: 0 -10px 24px -14px rgba(16, 24, 40, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --e3: 0 16px 36px -12px rgba(16, 24, 40, 0.24);
+    --ei: inset 0 1px 2px rgba(16, 24, 40, 0.05);
+    --sheet: rgba(255, 255, 255, 0.5);
+    --tile-ring: 0 0 0 1px rgba(16, 19, 24, 0.12), 0 6px 16px -8px rgba(16, 19, 24, 0.32);
+    --pill-shadow: 0 6px 18px rgba(16, 19, 24, 0.18);
+    --media-frame-shadow: 0 1px 3px rgba(16, 19, 24, 0.16);
+    --logo-glow: 0 2px 10px rgba(var(--acrgb), 0.28);
+    --nav-wash: rgba(var(--acrgb), 0.1);
+    --cv: #e8ecf2;
+    --sf: #ffffff;
+    --sf2: #f3f6fa;
+    --ln: #d7dee8;
+  }
+}
+
+/* ── Panel tint ───────────────────────────────────────────────────────────────
+   Each entry moves the canvas, both surfaces and the hairline TOGETHER, so every
+   surface stays in one hue family. Attribute-driven rather than JS-written custom
+   properties: the tint depends on the resolved theme, and the theme arrives from a
+   different async path — a CSS pair can never land in the wrong order. Values are
+   PANEL_TINTS in shared/appearance.ts; the two must be edited together. */
+:root,
+:root[data-tint="slate"] { --cv: #0a0c0f; --sf: #141821; --sf2: #1b2029; --ln: #242a34; }
+:root[data-tint="graphite"] { --cv: #101214; --sf: #1a1d21; --sf2: #212529; --ln: #2c3138; }
+:root[data-tint="navy"] { --cv: #080d18; --sf: #111827; --sf2: #182030; --ln: #232d40; }
+:root[data-tint="plum"] { --cv: #0e0a12; --sf: #1a1420; --sf2: #221a2a; --ln: #2e2438; }
+:root[data-tint="moss"] { --cv: #080f0c; --sf: #121b17; --sf2: #18231e; --ln: #22302a; }
+:root[data-tint="sand"] { --cv: #100e0a; --sf: #1c1913; --sf2: #241f18; --ln: #302a20; }
+:root[data-theme="light"],
+:root[data-theme="light"][data-tint="slate"] { --cv: #e8ecf2; --sf: #ffffff; --sf2: #f3f6fa; --ln: #d7dee8; }
+:root[data-theme="light"][data-tint="graphite"] { --cv: #eaebec; --sf: #ffffff; --sf2: #f4f5f6; --ln: #d9dbdd; }
+:root[data-theme="light"][data-tint="navy"] { --cv: #dde6f5; --sf: #ffffff; --sf2: #eef3fc; --ln: #c5d4ec; }
+:root[data-theme="light"][data-tint="plum"] { --cv: #eee2f6; --sf: #ffffff; --sf2: #f8f0fc; --ln: #dbc7e9; }
+:root[data-theme="light"][data-tint="moss"] { --cv: #dcede3; --sf: #ffffff; --sf2: #eef9f2; --ln: #c3ddcf; }
+:root[data-theme="light"][data-tint="sand"] { --cv: #f2e7d5; --sf: #fffdfa; --sf2: #faf3e6; --ln: #e0d2b6; }
+
+/* ── Accent ───────────────────────────────────────────────────────────────────
+   --ac  the flat colour (borders, rings, SVG fill — none of which take a gradient)
+   --acg the paint (identical for the solids, a gradient for the gradient group)
+   --onac the text that sits ON it — per entry, because a light accent needs dark text
+   --ach the readable-on-canvas step, and the ONLY place an accent may be text
+   --acrgb the components, for the glows and the nav wash
+   Values are ACCENTS in shared/appearance.ts; the two must be edited together. */
+:root,
+:root[data-accent="brand"] { --ac: #0866ff; --acg: #0866ff; --onac: #ffffff; --ach: #4d93ff; --acrgb: 8, 102, 255; }
+:root[data-accent="alert"] { --ac: #e41e3f; --acg: #e41e3f; --onac: #ffffff; --ach: #ff8a97; --acrgb: 228, 30, 63; }
+:root[data-accent="sun"] { --ac: #f7b125; --acg: #f7b125; --onac: #16181c; --ach: #f8c65e; --acrgb: 247, 177, 37; }
+:root[data-accent="violet"] { --ac: #7c3aed; --acg: #7c3aed; --onac: #ffffff; --ach: #c4a4fb; --acrgb: 124, 58, 237; }
+:root[data-accent="indigo"] { --ac: #4f46e5; --acg: #4f46e5; --onac: #ffffff; --ach: #a5b4fc; --acrgb: 79, 70, 229; }
+:root[data-accent="pink"] { --ac: #db2777; --acg: #db2777; --onac: #ffffff; --ach: #f9a8d4; --acrgb: 219, 39, 119; }
+:root[data-accent="orange"] { --ac: #ea580c; --acg: #ea580c; --onac: #1f0a02; --ach: #fdba74; --acrgb: 234, 88, 12; }
+:root[data-accent="forest"] { --ac: #1a7f37; --acg: #1a7f37; --onac: #ffffff; --ach: #7ee2a8; --acrgb: 26, 127, 55; }
+:root[data-accent="pine"] { --ac: #0f766e; --acg: #0f766e; --onac: #ffffff; --ach: #5eead4; --acrgb: 15, 118, 110; }
+:root[data-accent="slate"] { --ac: #475569; --acg: #475569; --onac: #ffffff; --ach: #cbd5e1; --acrgb: 71, 85, 105; }
+:root[data-accent="meta"] {
+  --ac: #0064e0;
+  --acg: linear-gradient(180deg, #0082fb, #0064e0);
+  --onac: #ffffff;
+  --ach: #4d9bff;
+  --acrgb: 0, 100, 224;
+}
+:root[data-accent="messenger"] {
+  --ac: #006aff;
+  --acg: linear-gradient(135deg, #00b2ff, #006aff 38%, #a033ff 72%, #ff5c87);
+  --onac: #ffffff;
+  --ach: #4d97ff;
+  --acrgb: 0, 106, 255;
+}
+:root[data-accent="story"] {
+  --ac: #a033ff;
+  --acg: linear-gradient(135deg, #a033ff, #ff5c87);
+  --onac: #ffffff;
+  --ach: #c489ff;
+  --acrgb: 160, 51, 255;
+}
+:root[data-accent="grow"] {
+  --ac: #31a24c;
+  --acg: linear-gradient(180deg, #42b72a, #31a24c);
+  --onac: #16181c;
+  --ach: #62d67e;
+  --acrgb: 49, 162, 76;
+}
+:root[data-accent="dusk"] {
+  --ac: #7b3ff2;
+  --acg: linear-gradient(135deg, #a033ff, #4d6bff);
+  --onac: #ffffff;
+  --ach: #c08cff;
+  --acrgb: 123, 63, 242;
+}
+:root[data-accent="ember"] {
+  --ac: #f2683c;
+  --acg: linear-gradient(135deg, #ff5c87, #f7b125);
+  --onac: #231007;
+  --ach: #ffa07a;
+  --acrgb: 242, 104, 60;
+}
+:root[data-accent="teal"] {
+  --ac: #00a58c;
+  --acg: linear-gradient(135deg, #00c6a7, #0082fb);
+  --onac: #04201b;
+  --ach: #4fd6c0;
+  --acrgb: 0, 165, 140;
+}
+:root[data-accent="midnight"] {
+  --ac: #3730a3;
+  --acg: linear-gradient(135deg, #1e3a8a, #4338ca);
+  --onac: #ffffff;
+  --ach: #a5b4fc;
+  --acrgb: 55, 48, 163;
+}
+:root[data-accent="sunset"] {
+  --ac: #ff4d3d;
+  --acg: linear-gradient(135deg, #ff7a18, #ff2d55);
+  --onac: #2a0a05;
+  --ach: #ff9a86;
+  --acrgb: 255, 77, 61;
+}
+:root[data-accent="lime"] {
+  --ac: #4d9a2a;
+  --acg: linear-gradient(135deg, #a3e635, #15803d);
+  --onac: #0f2009;
+  --ach: #9ae65f;
+  --acrgb: 77, 154, 42;
+}
+:root[data-accent="copper"] {
+  --ac: #b45309;
+  --acg: linear-gradient(135deg, #f59e0b, #7c2d12);
+  --onac: #ffffff;
+  --ach: #f0b45f;
+  --acrgb: 180, 83, 9;
+}
+:root[data-accent="ice"] {
+  --ac: #38a1f0;
+  --acg: linear-gradient(135deg, #7dd3fc, #2563eb);
+  --onac: #06131f;
+  --ach: #8ecdf7;
+  --acrgb: 56, 161, 240;
+}
+:root[data-accent="steel"] {
+  --ac: #64748b;
+  --acg: linear-gradient(135deg, #94a3b8, #334155);
+  --onac: #ffffff;
+  --ach: #cbd5e1;
+  --acrgb: 100, 116, 139;
+}
+/* The light canvas needs the darker step of the same hue: softDark reads on the dark
+   canvas only, and using it here puts every accent-as-text below AA. */
+:root[data-theme="light"],
+:root[data-theme="light"][data-accent="brand"] { --ach: #0a5ae0; }
+:root[data-theme="light"][data-accent="alert"] { --ach: #b81a35; }
+:root[data-theme="light"][data-accent="sun"] { --ach: #7a5300; }
+:root[data-theme="light"][data-accent="violet"] { --ach: #5b21b6; }
+:root[data-theme="light"][data-accent="indigo"] { --ach: #3730a3; }
+:root[data-theme="light"][data-accent="pink"] { --ach: #9d174d; }
+:root[data-theme="light"][data-accent="orange"] { --ach: #9a3412; }
+:root[data-theme="light"][data-accent="forest"] { --ach: #116329; }
+:root[data-theme="light"][data-accent="pine"] { --ach: #115e59; }
+:root[data-theme="light"][data-accent="slate"] { --ach: #334155; }
+:root[data-theme="light"][data-accent="meta"] { --ach: #0056c2; }
+:root[data-theme="light"][data-accent="messenger"] { --ach: #0057cc; }
+:root[data-theme="light"][data-accent="story"] { --ach: #7d1fd1; }
+:root[data-theme="light"][data-accent="grow"] { --ach: #1b6b2f; }
+:root[data-theme="light"][data-accent="dusk"] { --ach: #6428d4; }
+:root[data-theme="light"][data-accent="ember"] { --ach: #9c3510; }
+:root[data-theme="light"][data-accent="teal"] { --ach: #00695a; }
+:root[data-theme="light"][data-accent="midnight"] { --ach: #312e81; }
+:root[data-theme="light"][data-accent="sunset"] { --ach: #b3241d; }
+:root[data-theme="light"][data-accent="lime"] { --ach: #2f6b17; }
+:root[data-theme="light"][data-accent="copper"] { --ach: #8a3f06; }
+:root[data-theme="light"][data-accent="ice"] { --ach: #1668b0; }
+:root[data-theme="light"][data-accent="steel"] { --ach: #475569; }
+
+/* The corner family. One attribute retunes all five radii together, so every card,
+   sheet, field and tile moves as a set. Pills and circles are untouched: a pill is a
+   shape, not a rounded rectangle. */
+#app[data-corners="sharp"] { --r1: 2px; --r2: 3px; --r3: 4px; --r4: 4px; --r5: 5px; }
+#app[data-corners="round"] { --r1: 10px; --r2: 14px; --r3: 16px; --r4: 18px; --r5: 20px; }
+
+/* ── Reset and boot ───────────────────────────────────────────────────────────
+   box-sizing globally: without it every fixed-height row in this file measures
+   over by its border and padding. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+/* Storage-backed language and theme preferences are asynchronous. Keep the whole
+   document transparent and out of paint until both have been applied; otherwise the
+   canvas can briefly show the device theme before a saved manual preference wins.
+   Layout still exists, so startup measurements remain deterministic. */
+:root[data-boot="pending"],
+:root[data-boot="pending"] body { background: transparent; }
+:root[data-boot="pending"] body { visibility: hidden; }
+:root[data-boot="error"] #app > :not(#fatal) { display: none !important; }
+:root[data-boot="consent"] #app { display: none; }
+:root[data-boot="consent"] body { overflow-y: auto; }
+.consent { max-width: 620px; margin: auto; padding: 28px 20px; line-height: 1.65; overflow-wrap: anywhere; }
+.consent-brand { font-weight: 800; font-size: 18px; }
+.consent h1 { font-size: 22px; line-height: 1.3; }
+.consent p { margin: 16px 0; }
+.consent-accept { width: 100%; min-height: 44px; padding: 12px 16px; color: #fff; background: #2555cf; border: 0; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; white-space: normal; }
+.consent-accept:disabled { opacity: .65; cursor: wait; }
+.consent-accept:focus-visible { outline: 3px solid var(--tx); outline-offset: 3px; }
+.consent-note { font-size: 12px; color: var(--md); }
+#consent-error { color: var(--dg); }
+html { color-scheme: light dark; }
+html,
+body {
+  width: 100%;
+  min-width: 300px;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  color: var(--tx);
+  background: var(--cv);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select { font: inherit; }
+button,
+input,
+select,
+summary,
+label { -webkit-tap-highlight-color: transparent; }
+h1,
+h2,
+h3,
+p { margin: 0; }
+
+/* Hide scrollbar chrome without disabling wheel, touch, or keyboard scrolling. */
+.grid,
+.now,
+.settings-body,
+.picker-list { scrollbar-width: none; }
+.grid::-webkit-scrollbar,
+.now::-webkit-scrollbar,
+.settings-body::-webkit-scrollbar,
+.picker-list::-webkit-scrollbar { width: 0; height: 0; }
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes edgespin { to { transform: rotate(360deg); } }
+
+/* ── Shell ────────────────────────────────────────────────────────────────────*/
+.app {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--cv);
+  color: var(--tx);
+}
+.brand {
+  flex: none;
+  height: 52px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--sf);
+  border-bottom: 1px solid var(--ln);
+}
+/* icons/logo.svg is the shared brand source. Blend its luminosity over the accent
+   gradient to preserve the camera and sun details; isolation contains the blend. */
+.brand-logo {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--r2);
+  box-shadow: var(--logo-glow);
+  background: var(--acg);
+}
+.brand-logo img { width: 26px; height: 26px; display: block; mix-blend-mode: luminosity; }
+.brand-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.status-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--pill);
+  background: var(--lv-wash);
+  border: 1px solid var(--lv-line);
+  color: var(--lvt);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lv);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+/* Idle: nothing is being captured, so the pill drops to panel chrome and the dot stops.
+   The design's own values — a 5%-white wash, the hairline, and --ft. */
+/* Idle: nothing is being captured, so the pill drops to panel chrome and the dot stops.
+   --md, not the design's --ft: composited over the 5%-white wash, --ft lands at 3.82:1
+   (graphite) to 4.10:1 (plum) on the six dark tints, under AA for an 11px label. --md is
+   what the handoff's own rule points at for anything that is not a static label, and it
+   measures 5.87:1 to 6.31:1 on the same six. */
+.status-pill.is-idle {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--ln);
+  color: var(--md);
+}
+.status-pill.is-idle .status-dot { background: var(--ft); animation: none; }
+/* A queue is running: the accent, because it is the panel's own work. */
+.status-pill.is-busy {
+  background: rgba(var(--acrgb), 0.14);
+  border-color: rgba(var(--acrgb), 0.32);
+  color: var(--ach);
+  font-weight: 700;
+}
+.status-pill.is-busy .status-dot { background: var(--ach); animation-duration: 1.2s; }
+
+.banner {
+  flex: none;
+  margin: 10px 16px 0;
+  padding: 9px 11px;
+  color: var(--tx);
+  background: var(--dg-wash);
+  border: 1px solid var(--dg);
+  border-radius: var(--r4);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.banner-error { font-weight: 600; }
+
+.view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Empty states ─────────────────────────────────────────────────────────────
+   A designed state, never a bare sentence: a glyph, a line, an explanation, one way
+   forward, and the passive-capture promise stated plainly. */
+.empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 26px 30px;
+  text-align: center;
+}
+.empty-mark {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--pill);
+  background: var(--sf);
+  border: 1px solid var(--ln);
+}
+.empty-mark::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  background: var(--ft);
+  -webkit-mask: var(--empty-icon, url("icons/nav-now.svg")) center / contain no-repeat;
+  mask: var(--empty-icon, url("icons/nav-now.svg")) center / contain no-repeat;
+}
+.empty h2 { font-size: 17px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; }
+.empty p {
+  max-width: 250px;
+  margin: 7px auto 0;
+  color: var(--md);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+/* text-wrap: pretty lands in Chromium 117 and this extension supports 116, where the
+   declaration is dropped and the paragraph wraps normally. Behind @supports so the
+   intent is explicit rather than looking like an oversight. */
+@supports (text-wrap: pretty) {
+  .empty p,
+  .set-prose { text-wrap: pretty; }
+}
+.empty-actions { width: 100%; max-width: 240px; display: flex; flex-direction: column; gap: 8px; }
+.empty-promise {
+  margin: 0;
+  color: var(--ft);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* ── Now playing ──────────────────────────────────────────────────────────────*/
+.now {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  /* Below ~430px of viewport height the primary button falls past the fold and no
+     ancestor scrolls — WCAG 1.4.10 asks for a way to reach it. Same invisible bar the
+     grid and the settings body already get. */
+  overflow: hidden auto;
+}
+.head-line { flex: none; min-width: 0; display: flex; align-items: baseline; gap: 9px; }
+.head-line h2 { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; }
+.head-note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--md);
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The frame can shrink for short panels, and is capped on tall panels so the
+   current item stays in proportion to its resolution and download controls. */
+.preview {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 150px;
+  max-height: min(52vh, 500px);
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--r5);
+  background: var(--media-wash);
+  box-shadow: var(--media-frame-shadow);
+  isolation: isolate;
+}
+.preview > img:not(.thumb-bg),
+.tile-thumb > img:not(.thumb-bg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  object-fit: contain;
+  object-position: center;
+}
+.preview > img.media-fit-cover:not(.thumb-bg),
+.tile-thumb > img.media-fit-cover:not(.thumb-bg) { object-fit: cover; }
+.preview > img.thumb-bg,
+.tile-thumb > img.thumb-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.08);
+  filter: blur(14px) saturate(0.85) brightness(0.62);
+  opacity: 0.82;
+}
+.preview-chips { position: absolute; z-index: 4; top: 11px; left: 11px; display: flex; gap: 6px; }
+.media-badge,
+.media-dur {
+  height: 21px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r1);
+  white-space: nowrap;
+}
+.media-badge {
+  background: var(--ac);
+  color: var(--onac);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.media-dur {
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 600;
+}
+.media-dur:empty { display: none; }
+.preview-play {
+  position: absolute;
+  z-index: 3;
+  top: var(--play-y, 50%);
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 50%;
+  background: rgba(10, 12, 15, 0.42);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.preview-play:hover, .preview-play:focus-visible { background: rgba(10, 12, 15, 0.76); }
+.preview-play[aria-disabled="true"] { cursor: wait; }
+.preview-play:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* No nudge margin: play.svg carries its own optical centring — the triangle's box
+   sits at x 9-17 of a 24 viewBox — and `mask: center` centres that again. */
+.preview-play::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: #ffffff;
+  -webkit-mask: url("icons/play.svg") center / contain no-repeat;
+  mask: url("icons/play.svg") center / contain no-repeat;
+}
+.preview-video {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #080a0d;
+}
+.preview-video:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.preview.show-player .preview-chips,
+.preview.show-player .preview-foot,
+.preview.show-player .preview-veil { visibility: hidden; }
+.preview.show-player .preview-progress {
+  inset: 0 0 auto;
+  padding-top: 11px;
+  background: linear-gradient(rgba(6, 8, 11, 0.9), transparent);
+  pointer-events: none;
+}
+.playback-status {
+  flex: none;
+  color: var(--md);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.preview-scrim {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  height: 78px;
+  background: linear-gradient(transparent, rgba(6, 8, 11, 0.9));
+  pointer-events: none;
+}
+.preview-foot {
+  position: absolute;
+  z-index: 4;
+  bottom: 11px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.preview-format {
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.audio-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--pill);
+  background: var(--lv-wash-strong);
+  border: 1px solid var(--lv-line-strong);
+  color: var(--lv-on-media);
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.audio-pill.is-muted {
+  background: rgba(255, 123, 135, 0.2);
+  border-color: rgba(255, 123, 135, 0.38);
+  color: #ffc3c9;
+}
+
+/* Progress lives ON the media, over a veil, so a running save never displaces the
+   controls under it. */
+.preview-veil { position: absolute; z-index: 3; inset: 0; background: rgba(6, 8, 11, 0.5); pointer-events: none; }
+.preview-progress { position: absolute; z-index: 5; inset: auto 0 0; padding: 0 12px 11px; }
+.progress-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.progress-label { color: #ffffff; font-size: 12px; line-height: 1.3; font-weight: 700; }
+.progress-pct {
+  color: #ffffff;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.progress-track { height: 5px; overflow: hidden; border-radius: var(--pill); background: rgba(255, 255, 255, 0.22); }
+.progress-fill { height: 5px; border-radius: var(--pill); background: #ffffff; transition: width 0.2s ease-out; }
+/* The offscreen reports bytes done, never a total, so there is no honest percentage
+   to draw. A sweep says "still working" without inventing one. */
+.progress-fill.is-indeterminate { width: 38%; animation: sweep 1.4s ease-in-out infinite; }
+@keyframes sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(263%); }
+}
+.progress-note {
+  margin: 7px 0 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+/* Keep the control stack together directly below the media. */
+.quality { flex: none; display: flex; flex-direction: column; gap: 7px; }
+.quality-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+.quality-label {
+  flex: none;
+  color: var(--ft);
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.quality-count {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ft);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Resolution picker ────────────────────────────────────────────────────────
+   Flat 38px whatever the option count, and the list floats OVER the media so the
+   frame never resizes when it opens. */
+.picker { position: relative; }
+.picker-trigger {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tx);
+  background: var(--fld);
+  border: 1px solid var(--ln);
+  border-radius: var(--r3);
+  cursor: pointer;
+}
+.picker-trigger:not(:disabled):hover { border-color: var(--ac); }
+.picker-trigger:disabled { cursor: default; }
+.picker-label { flex: none; font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
+.picker-dims {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--md);
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker-size { flex: none; color: var(--ft); font-family: var(--mono); font-size: 11px; }
+.picker-caret {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--md);
+  -webkit-mask: url("icons/chevron.svg") center / contain no-repeat;
+  mask: url("icons/chevron.svg") center / contain no-repeat;
+  transition: transform 0.18s ease-out;
+}
+.picker-trigger[aria-expanded="true"] .picker-caret { transform: rotate(180deg); }
+.picker-trigger:disabled .picker-caret { display: none; }
+.picker-list {
+  position: absolute;
+  z-index: 30;
+  bottom: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 226px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden auto;
+  isolation: isolate;
+  background: var(--sheet);
+  border: 0;
+  border-radius: var(--r4);
+  box-shadow: var(--e3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+}
+/* The animated edge light, masked down to a 1.5px ring. The rows sit above it. */
+.picker-edge {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  padding: 1.5px;
+  border-radius: var(--r4);
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.picker-edge::before {
+  content: "";
+  position: absolute;
+  inset: -70%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--ach) 26deg,
+    #ffffff 42deg,
+    var(--ach) 58deg,
+    transparent 96deg
+  );
+  animation: edgespin 3.4s linear infinite;
+}
+.picker-row {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  height: 32px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--tx);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r2);
+  cursor: pointer;
+}
+.picker-row:hover { background: var(--sf2); }
+.picker-row[aria-selected="true"] { background: rgba(var(--acrgb), 0.16); color: var(--ach); }
+.picker-tick {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("icons/check.svg") center / contain no-repeat;
+  mask: url("icons/check.svg") center / contain no-repeat;
+  visibility: hidden;
+}
+.picker-row[aria-selected="true"] .picker-tick { visibility: visible; }
+.picker-row .picker-label { min-width: 42px; text-align: left; font-weight: 500; }
+.picker-row[aria-selected="true"] .picker-label { font-weight: 700; }
+.picker-row .picker-dims { color: var(--tx); font-weight: 500; }
+.picker-row .picker-size { color: var(--tx); font-weight: 600; }
+
+/* ── Buttons ──────────────────────────────────────────────────────────────────*/
+.btn-primary {
+  flex: none;
+  height: 46px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--onac);
+  background: var(--acg);
+  border: 0;
+  border-radius: var(--r4);
+  box-shadow: 0 8px 20px -8px rgba(var(--acrgb), 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  font-size: 14.5px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-primary::before {
+  content: "";
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: url("icons/download.svg") center / contain no-repeat;
+  mask: url("icons/download.svg") center / contain no-repeat;
+}
+/* aria-disabled rather than :disabled — the button keeps the focus its own click would
+   otherwise throw away, so the dimming has to hang off the attribute too. */
+.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) { filter: brightness(1.08); }
+.btn-primary:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px); }
+.btn-primary:disabled,
+.btn-primary[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.now-dest {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 2px;
+}
+.now-dest-text { color: var(--ft); font-size: 11px; line-height: 1.4; font-weight: 500; }
+/* The design's 3px, verbatim: 3 + 15.4 + 3 = 21.4px tall, under the 24px WCAG 2.5.8
+   target minimum. "Select all", "Save as…" and "Open folder ↗" are all text buttons
+   with a full-width neighbour, so the miss is 2.6px of vertical slack. */
+.link-btn {
+  flex: none;
+  padding: 3px 0;
+  color: var(--md);
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.link-btn:hover { color: var(--ach); }
+.link-accent { color: var(--ach); }
+.link-accent:hover { filter: brightness(1.15); }
+.btn-outline {
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--md);
+  background: transparent;
+  border: 1px solid var(--ln);
+  border-radius: var(--r3);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-outline:hover { color: var(--tx); border-color: var(--ac); }
+.btn-accent {
+  flex: none;
+  height: 36px;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--onac);
+  background: var(--acg);
+  border: 0;
+  border-radius: var(--r3);
+  font-size: 12.5px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-accent::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("icons/download.svg") center / contain no-repeat;
+  mask: url("icons/download.svg") center / contain no-repeat;
+}
+.btn-accent:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-accent:disabled { opacity: 0.55; cursor: default; }
+/* A quiet, bordered action inside a settings row, and the wide variant the empty
+   state stacks. */
+.btn-quiet {
+  flex: none;
+  height: 30px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tx);
+  background: var(--sf2);
+  border: 1px solid var(--ln);
+  border-radius: var(--r3);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-quiet:hover { border-color: var(--ac); }
+.btn-quiet-wide {
+  height: 36px;
+  padding: 0 13px;
+  color: var(--md);
+  background: transparent;
+  border: 1px solid var(--ln);
+  border-radius: var(--r4);
+  font-size: 12.5px;
+  line-height: 1;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-quiet-wide:hover { color: var(--tx); }
+.btn-danger {
+  flex: none;
+  height: 30px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dg);
+  background: transparent;
+  border: 1px solid var(--dg);
+  border-radius: var(--r3);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-danger:hover { background: var(--dg-wash); }
+/* A 34px square icon button — the density toggle and anything that joins it. */
+.icon-btn {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--md);
+  background: var(--fld);
+  border: 1px solid var(--ring);
+  border-radius: var(--r3);
+  cursor: pointer;
+}
+.icon-btn:hover { color: var(--tx); }
+.icon-btn::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.icon-density { --icon: url("icons/density.svg"); }
+
+/* ── Segmented control ────────────────────────────────────────────────────────
+   Every either/or choice, in one shape: the view filter, the settings tabs and each
+   settings row's options. Three sizes, one set of states. */
+/* Never narrower than the options it holds. Each button is `white-space: nowrap`,
+   so a shrunk button keeps its text at full width while its BACKGROUND shrinks with
+   the box — the selected pill stops covering its own label and the text bleeds into
+   the neighbours. The row's copy column has `min-width: 0` and wraps, so it is the
+   one that should absorb a narrow panel. Long translations are where this shows:
+   "Highest/Lowest/Ask" fits where "Mayor/Menor/Preguntar" does not. */
+.seg {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 3px;
+  display: flex;
+  gap: 4px;
+  background: var(--fld);
+  border: 1px solid var(--ring);
+  border-radius: var(--r2);
+  box-shadow: var(--ei);
+}
+.seg > button {
+  /* Sized by its label, never below it — see .seg above. The stretched variants
+     (.seg-fill, .seg-strip, .seg-tabs) put `flex: 1` back further down, and there
+     every option shares the row's width, so none of them can undercut its text. */
+  /* Sized by its label, never below it — see .seg above. `flex: none` covers the
+     plain groups; `min-content` is what protects the STRETCHED variants
+     (.seg-fill, .seg-strip, .seg-tabs), which put `flex: 1` back further down and
+     would otherwise shrink an option under its own word all the same. The panel
+     measured "Cualquiera" at 60px inside a 56px box before this floor existed. */
+  flex: none;
+  min-width: min-content;
+  height: 24px;
+  padding: 0 9px;
+  color: var(--md);
+  background: transparent;
+  /* Always reserved, never 0: an option that gained a border only when it lost
+     selection would shift every sibling by 2px on each press. */
+  border: 1px solid transparent;
+  border-radius: var(--r1);
+  font-family: var(--font);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease-out, color 0.14s ease-out;
+}
+.seg > button[aria-pressed="true"] { color: var(--onac); background: var(--ac); font-weight: 700; }
+/* Each unpicked option outlined as its own chip. Without it the group reads as one
+   strip of words with a single blob lit somewhere inside it, and where an option
+   ends is a guess — worst on the four-option rows, where the words touch. */
+.seg > button:not([aria-pressed="true"]) { border-color: var(--ring); }
+.seg > button:not([aria-pressed="true"]):hover { color: var(--tx); border-color: var(--md); }
+/* Numeric options read as numbers. */
+.seg-mono > button { font-family: var(--mono); }
+/* Stretched: the options share the row's whole width. */
+.seg-fill { padding: 2px; }
+.seg-fill > button { flex: 1; padding: 0; }
+/* The two 10px-radius strips — the view filter and the settings tabs. */
+.seg-strip { flex: 1; padding: 3px; border-radius: var(--r3); }
+.seg-strip > button { flex: 1; height: 26px; padding: 0; border-radius: var(--r2); }
+.seg-tabs { flex: none; margin: 0 16px 12px; padding: 3px; border-radius: var(--r3); }
+.seg-tabs > button { flex: 1; height: 28px; padding: 0; border-radius: var(--r2); }
+/* The active page reads as a raised tile, not a filled accent pill: the accent
+   belongs to what is being chosen ON the page, and a lit strip above it competes. */
+.seg-tabs > button[aria-pressed="true"] { color: var(--tx); background: var(--sf2); }
+
+/* ── Library / Saved ──────────────────────────────────────────────────────────*/
+.grid-head {
+  flex: none;
+  min-width: 0;
+  padding: 14px 16px 10px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.grid-head h2 { flex: none; font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; }
+.grid-head .head-note { flex: 1; }
+.grid-head .link-btn { margin-left: auto; min-height: 24px; }
+.grid-tools { flex: none; padding: 0 16px 10px; display: flex; align-items: center; gap: 8px; }
+.grid-tools .seg-strip > button {
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.grid-tools .seg-strip > button:not([aria-pressed="true"]) { border-color: transparent; }
+.filter-count {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* Search stays full width in a narrow side panel; sorting sits on its own compact
+   row until both fields fit comfortably beside each other. */
+.library-controls {
+  flex: none;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+.media-search { min-width: 0; }
+.media-search.search-field { min-width: 0; height: 38px; }
+.media-search.search-field input { min-width: 0; font-size: 12px; }
+#media-search-clear {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--md);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r1);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+#media-search-clear:hover { color: var(--tx); background: var(--sf2); }
+.media-sort { min-width: 0; justify-self: end; display: inline-flex; align-items: center; gap: 8px; }
+#media-sort-label { color: var(--md); font-size: 11px; font-weight: 600; }
+.media-sort select {
+  max-width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  color: var(--md);
+  background: var(--fld);
+  border: 1px solid var(--ring);
+  border-radius: var(--r2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.media-sort select:hover { color: var(--tx); border-color: var(--md); }
+.media-sort select:focus-visible { border-color: var(--ac); }
+#grid-reset { min-height: 36px; margin-top: 4px; }
+.grid {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 16px 28px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  gap: 12px;
+  align-content: start;
+  overflow: hidden auto;
+  /* Cut the last 26px so a scrollable list reads as scrollable. The floating pill
+     below sits on the cut — without it the fade reads as the end of the list. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+}
+.grid:empty { display: none; }
+#app[data-cols="1"] .grid { grid-template-columns: minmax(0, 1fr); }
+#app[data-cols="3"] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#app[data-cols="4"] .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.scroll-pill {
+  flex: none;
+  align-self: center;
+  z-index: 3;
+  margin: -34px 0 10px;
+  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--md);
+  background: var(--sf2);
+  border: 1px solid var(--ln);
+  border-radius: var(--pill);
+  box-shadow: var(--pill-shadow);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* Compact landscape cards make a capture library easier to scan. Contain keeps
+   the entire source visible, while the two caption lines reserve room for its
+   kind and resolution without squeezing either into the same row. */
+.tile {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--r4);
+  background: var(--media-wash);
+  box-shadow: var(--tile-ring);
+  isolation: isolate;
+  user-select: none;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.14s ease-out;
+}
+.tile:hover { transform: translateY(-1px); }
+.tile.is-picked { box-shadow: 0 0 0 2px var(--ac); }
+/* Nothing to select here (an MSE blob:, a receipt whose capture is gone). */
+.tile.is-inert { cursor: default; }
+.tile.is-inert:hover { transform: none; }
+/* The card the tab is playing. Inset, so a picked live tile still shows both. */
+.tile.is-live { outline: 2px solid var(--ac); outline-offset: -3px; }
+/* The keyboard cursor. Its own rule because the global focus ring is scoped to real
+   controls and a tile is an <article>; offset OUTSIDE so it reads against the canvas
+   rather than the photo. Declared after is-live: same specificity, and the cursor
+   wins because it is where you are. */
+.tile:focus-visible { outline: 2px solid var(--tx); outline-offset: 2px; }
+.tile-thumb {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.kind-fallback {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-mask: var(--kind-icon) center / contain no-repeat;
+  mask: var(--kind-icon) center / contain no-repeat;
+}
+.tile-scrim {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  height: 58px;
+  background: linear-gradient(transparent, rgba(6, 8, 11, 0.92));
+  pointer-events: none;
+}
+.tile-thumb.is-video::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: var(--play-y, 50%);
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background-color: rgba(10, 12, 15, 0.42);
+  background-image: url("icons/play.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 15px;
+  pointer-events: none;
+}
+.tile-thumb.play-obstructed.is-video::after { visibility: hidden; }
+/* The entire tile is a target; the 26px selection indicator can also be clicked. */
+.pick {
+  position: absolute;
+  z-index: 4;
+  top: 7px;
+  left: 7px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+.pick::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: var(--onac);
+  -webkit-mask: url("icons/check.svg") center / contain no-repeat;
+  mask: url("icons/check.svg") center / contain no-repeat;
+  visibility: hidden;
+}
+.pick[aria-pressed="true"] { background: var(--ac); border-color: var(--ac); }
+.pick[aria-pressed="true"]::before { visibility: visible; }
+.pick:disabled { opacity: 0.35; cursor: default; }
+/* The tile's second action, in the design's top-right round-button treatment. */
+.tile-reveal {
+  position: absolute;
+  z-index: 4;
+  top: 7px;
+  right: 7px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.5);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.tile-reveal { font-size: 12px; line-height: 1; font-weight: 600; }
+/* Saved's badge, in the accent — every wrapper that paints it must define --onac
+   or the pill inherits body text and drops below AA. */
+.tile-badge {
+  position: absolute;
+  z-index: 4;
+  top: 7px;
+  left: 7px;
+  height: 21px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: var(--pill);
+  background: var(--ac);
+  color: var(--onac);
+  font-size: 9.5px;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tile-badge::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  -webkit-mask: url("icons/check.svg") center / contain no-repeat;
+  mask: url("icons/check.svg") center / contain no-repeat;
+}
+/* The source post is unavailable. */
+.tile-badge.is-gone {
+  background: rgba(0, 0, 0, 0.55);
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+}
+.tile-badge.is-gone::before { display: none; }
+.tile-caption {
+  position: absolute;
+  z-index: 3;
+  bottom: 8px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.tile-title {
+  min-width: 0;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 11.5px;
+  line-height: 1.25;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile-meta {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 500;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile-meta .tag-fail { color: #ffb3ba; }
+.has-saved-quality .tile-caption { flex-direction: column; align-items: stretch; gap: 2px; }
+.has-saved-quality .tile-meta { max-width: 100%; white-space: normal; text-align: left; overflow-wrap: anywhere; }
+/* The rubber band. Fixed so the grid's own overflow cannot clip it, and
+   pointer-events: none so it never becomes the hit target of the drag drawing it. */
+.marquee {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  border: 1px solid var(--ac);
+  border-radius: var(--r1);
+  background: rgba(var(--acrgb), 0.16);
+}
+
+/* ── Selection tray ───────────────────────────────────────────────────────────*/
+.tray {
+  flex: none;
+  min-width: 0;
+  padding: 10px 16px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--sf);
+  border-top: 1px solid var(--ln);
+  box-shadow: var(--e2);
+}
+.tray-text { flex: 1 0 100%; min-width: 0; }
+/* Count and selection details get a complete row, including long translations. */
+.tray-count {
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.tray-meta {
+  margin-top: 2px;
+  color: var(--md);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.tray-hidden { margin-top: 4px; color: var(--md); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.tray .btn-outline { min-height: 36px; }
+.tray .btn-accent { flex: 1; min-width: 0; min-height: 36px; justify-content: center; }
+
+/* ── Settings ─────────────────────────────────────────────────────────────────*/
+.settings-sheet {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.settings-head {
+  flex: none;
+  padding: 14px 16px 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.settings-head h2 { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -0.025em; }
+.settings-head .head-note { font-size: 11px; font-weight: 500; }
+.settings-close {
+  flex: none;
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r1);
+  color: var(--tx);
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.settings-close::before { content: "\00d7"; }
+.settings-close:hover { background: var(--sf2); }
+.privacy-link { color: var(--ach); font-size: 12px; text-decoration: underline; }
+.settings-search { flex: none; padding: 0 16px 10px; }
+.search-field {
+  height: 34px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--fld);
+  border: 1px solid var(--ring);
+  border-radius: var(--r3);
+  box-shadow: var(--ei);
+}
+.search-field::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--ft);
+  -webkit-mask: url("icons/search.svg") center / contain no-repeat;
+  mask: url("icons/search.svg") center / contain no-repeat;
+}
+.search-field:focus-within { border-color: var(--ac); outline: 2px solid var(--ach); outline-offset: 2px; }
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  color: var(--tx);
+  background: transparent;
+  border: 0;
+  font-size: 12.5px;
+  line-height: 1;
+  font-weight: 500;
+  outline: none;
+}
+.search-field input::placeholder { color: var(--ft); }
+.search-field input::-webkit-search-cancel-button { display: none; }
+.kbd {
+  flex: none;
+  padding: 2px 7px;
+  color: var(--md);
+  background: var(--sf2);
+  border-radius: var(--r1);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1.2;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.settings-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+}
+.set-page { display: flex; flex-direction: column; }
+.set-page[hidden] { display: none; }
+.set-label {
+  margin: 0 0 8px 2px;
+  color: var(--ft);
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.set-card {
+  margin: 0 0 16px;
+  padding: 0 13px;
+  background: var(--sf);
+  border: 1px solid var(--ln);
+  border-radius: var(--r5);
+  box-shadow: var(--e1);
+}
+/* The one card whose content is prose, not rows. */
+.set-card.is-prose { padding: 13px; }
+.set-prose { color: var(--md); font-size: 11.5px; line-height: 1.55; }
+.set-prose code {
+  color: var(--ach);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+/* Wraps rather than squeezing. The control keeps its intrinsic width (see .seg), so
+   without this the copy column absorbed every missing pixel and collapsed — at 300px
+   the theme row left 34px for its title and stacked the hint six lines deep. The
+   copy's flex-basis is what decides the break: the row splits when the two would
+   leave the copy under about nine characters' worth, and shares one line otherwise. */
+.set-row {
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.set-row + .set-row,
+.set-row + .keys-grid,
+.keys-grid + .set-row { border-top: 1px solid var(--ln); }
+/* A row whose control needs the full width sits under its own copy. */
+.set-row.col { min-height: 0; flex-direction: column; align-items: stretch; gap: 9px; }
+/* The copy's 9rem basis below is a WIDTH — it decides where a horizontal row breaks.
+   These rows already stack, so in their column direction that same basis becomes a
+   144px floor on the copy's HEIGHT and opens a gap the size of the control under it. */
+.set-row.col > .set-copy { flex: 0 0 auto; }
+.set-copy { flex: 1 1 9rem; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.set-title { min-width: 0; font-size: 13px; line-height: 1.35; font-weight: 600; }
+.set-hint { color: var(--ft); font-size: 11px; line-height: 1.4; font-weight: 400; }
+.set-error { color: var(--dg); }
+.set-block { padding: 0 0 11px; }
+.set-actions { flex: none; display: flex; align-items: center; gap: 8px; }
+/* A label that has to look like a button, for the file input it wraps: an
+   <input type="file"> cannot be styled, so the label is the trigger. */
+.btn-quiet[role="button"] { display: inline-flex; }
+.set-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  color: var(--ach);
+  background: var(--fld);
+  border: 1px solid var(--ac);
+  border-radius: var(--r3);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1;
+  font-weight: 500;
+}
+.set-number {
+  flex: 0 0 70px;
+  width: 70px;
+  height: 30px;
+  padding: 0 10px;
+  color: var(--tx);
+  border-color: var(--ln);
+  border-radius: var(--r2);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.set-preview { margin: 9px 0 0; display: flex; align-items: baseline; gap: 7px; }
+.set-preview-tag {
+  flex: none;
+  color: var(--ft);
+  font-size: 9.5px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.set-preview-out {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ach);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tokens { margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.token {
+  height: 24px;
+  padding: 0 9px;
+  color: var(--md);
+  background: transparent;
+  border: 1px dashed var(--ln);
+  border-radius: var(--pill);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 500;
+  cursor: pointer;
+}
+.token:hover { color: var(--ach); border-color: var(--ac); }
+
+/* Geometry is driven by the wrapper: the track fills it via inset:0, and the knob's
+   inset (3px) plus its size (18px) must add back up to the track box, or it sits
+   off-centre. Travel = width - knob - 2*inset. Change one, change all. */
+.switch { position: relative; flex: none; width: 40px; height: 24px; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.track {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--pill);
+  background: var(--off);
+  pointer-events: none;
+  transition: background 0.14s ease-out;
+}
+.track::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease-out;
+}
+.switch input:checked + .track { background: var(--ac); }
+.switch input:checked + .track::before { transform: translateX(16px); }
+
+/* The Colour row: three labelled groups of 18px circles. */
+.swatch-groups { display: flex; flex-direction: column; gap: 10px; }
+.swatch-group { display: flex; flex-direction: column; gap: 6px; }
+.swatch-group-label {
+  color: var(--ft);
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+/* A ring OUTSIDE the circle, in the panel's text colour rather than the accent: the
+   chosen swatch has to be findable against twenty-two neighbours, several near in hue. */
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--cv), 0 0 0 4px var(--tx); }
+/* The tints are near-black or near-white, so an unselected one needs an edge to
+   exist at all. The accents do not. */
+.swatch-tint:not([aria-pressed="true"]) { box-shadow: 0 0 0 1px var(--ln); }
+
+/* Two shortcut rows per line where the panel is wide enough, so nine rows and the
+   reset button fit on one screen. */
+.keys-grid { padding: 9px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 0 14px; }
+.key-row { min-width: 0; min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.key-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.key-cap {
+  flex: none;
+  min-width: 44px;
+  height: 28px;
+  padding: 0 9px;
+  /* Flex-centred rather than line-height-centred: the label is sometimes a single
+     punctuation glyph, and "," sits on its baseline near the bottom of a 1.0 box. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tx);
+  background: var(--fld);
+  border: 1px solid var(--ln);
+  border-radius: var(--r3);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* The two states whose label is a word and not a key — the capture prompt, and "no
+   key at all". Both drop the monospace, or they read as a key named PRESS or NONE. */
+.key-cap.is-armed,
+.key-cap.is-unbound { font-family: var(--font); font-size: 11px; font-weight: 600; }
+.key-cap.is-armed { color: var(--ach); border-color: var(--ac); }
+.key-cap.is-unbound { color: var(--ft); }
+
+.settings-footer {
+  margin-top: auto;
+  padding: 18px 2px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  color: var(--ft);
+}
+.settings-by { font-size: 11.5px; line-height: 1.5; font-weight: 400; }
+.settings-version { font-family: var(--mono); font-size: 11.5px; line-height: 1.5; font-weight: 700; }
+/* Visible to a screen reader, not on screen: the template input's label is redundant
+   beside its own preview, but the input still needs a name. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Bottom nav ───────────────────────────────────────────────────────────────*/
+.views {
+  flex: none;
+  height: 62px;
+  padding: 8px 10px 10px;
+  display: flex;
+  gap: 4px;
+  background: var(--sf);
+  border-top: 1px solid var(--ln);
+  box-shadow: var(--e2);
+}
+.view-pill {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--md);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r4);
+  font-size: 11px;
+  line-height: 1.1;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.14s ease-out, background 0.14s ease-out;
+}
+.view-pill:hover { color: var(--tx); }
+.view-pill[aria-pressed="true"] { color: var(--ach); background: var(--nav-wash); font-weight: 700; }
+.nav-icon {
+  width: 19px;
+  height: 19px;
+  display: block;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.nav-now { --icon: url("icons/nav-now.svg"); }
+.nav-library { --icon: url("icons/nav-library.svg"); }
+.nav-saved { --icon: url("icons/nav-saved.svg"); }
+.nav-settings { --icon: url("icons/nav-settings.svg"); }
+
+/* Only the view bodies swap; the header and the nav are persistent chrome. */
+.app.is-settings .view,
+.app.is-settings > .banner { display: none; }
+.app:not(.is-settings) .settings-sheet { display: none; }
+
+/* ── Custom background ────────────────────────────────────────────────────────
+   Replaces .app's flat canvas fill. body keeps painting --cv underneath as a floor,
+   so a transparent PNG or a short image still has something behind it. */
+.app.has-bg {
+  background-image: var(--panel-bg);
+  background-size: cover;
+  background-position: center;
+}
+/* How much of it comes through. Explicit rgba per theme rather than color-mix(): the
+   floor this extension supports is Chrome 116, and these surfaces are the only thing
+   that has to change. Frosted and glass also blur, so a photographic background
+   cannot fight the text sitting on it. */
+#app[data-backdrop="frosted"] { --sf: rgba(21, 23, 27, 0.82); --veil-blur: blur(14px); }
+#app[data-backdrop="glass"] { --sf: rgba(21, 23, 27, 0.55); --veil-blur: blur(22px); }
+:root[data-theme="light"] #app[data-backdrop="frosted"] { --sf: rgba(255, 255, 255, 0.82); }
+:root[data-theme="light"] #app[data-backdrop="glass"] { --sf: rgba(255, 255, 255, 0.6); }
+/* Gated on has-bg: backdrop-filter forces a compositing layer per element it is set
+   on, and with no custom image behind the cards there is nothing to blur. A panel
+   without a background pays nothing.
+   The cost is one layer per VISIBLE card when a background IS set, which Chrome culls
+   for off-screen tiles. If a dense grid ever stutters, the upgrade is one blurred
+   layer behind the whole grid — at the cost of blurring the gaps, which is where the
+   image shows. */
+#app.has-bg[data-backdrop="frosted"] .set-card,
+#app.has-bg[data-backdrop="glass"] .set-card {
+  -webkit-backdrop-filter: var(--veil-blur);
+  backdrop-filter: var(--veil-blur);
+}
+
+/* ── Focus, motion, forced colours ────────────────────────────────────────────*/
+:where(button, input, select, summary, label):focus-visible {
+  outline: 2px solid var(--tx);
+  outline-offset: 2px;
+}
+.set-input:focus-visible { border-color: var(--ac); outline-color: var(--ac); }
+.switch input:focus-visible + .track { box-shadow: 0 0 0 2px var(--tx); }
+
+@media (max-width: 335px) {
+  .brand { padding: 0 12px; }
+  .now { padding-right: 12px; padding-left: 12px; }
+  .grid-head,
+  .grid-tools,
+  .library-controls,
+  .settings-head,
+  .settings-search { padding-right: 12px; padding-left: 12px; }
+  .grid { padding-right: 12px; padding-left: 12px; }
+  .settings-body { padding: 0 12px; }
+  .tray { padding-right: 12px; padding-left: 12px; }
+  .seg-tabs { margin-right: 12px; margin-left: 12px; }
+  .view-pill { font-size: 10px; }
+  .grid-tools .seg-strip > button { gap: 4px; font-size: 10.5px; }
+  .filter-count { font-size: 9px; }
+}
+
+@media (min-width: 480px) {
+  .library-controls { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .media-sort select { min-height: 38px; }
+  .tray-text { flex: 1 1 160px; }
+  .tray .btn-accent { flex: none; }
+}
+
+/* User-selected dense grids retain their column count. Simplify the overlay as
+   thumbnails get smaller, while every card still exposes its full text label. */
+#app[data-cols="1"] .tile { aspect-ratio: 3 / 2; }
+#app[data-cols="3"] .tile { aspect-ratio: 4 / 5; }
+#app[data-cols="4"] .tile { aspect-ratio: 3 / 4; }
+#app[data-cols="3"] .tile-caption,
+#app[data-cols="4"] .tile-caption { left: 6px; right: 6px; bottom: 6px; }
+#app[data-cols="3"] .tile-title,
+#app[data-cols="4"] .tile-title { font-size: 10px; }
+#app[data-cols="3"] .tile-meta,
+#app[data-cols="4"] .tile-meta { font-size: 9px; }
+#app[data-cols="4"] .tile-thumb.is-video::after { width: 24px; height: 24px; background-size: 12px; }
+
+@media (max-height: 650px) {
+  .now { gap: 9px; padding-top: 10px; padding-bottom: 10px; }
+  .preview { min-height: 120px; }
+  .btn-primary { height: 42px; }
+  .views { height: 56px; padding-top: 6px; padding-bottom: 8px; }
+}
+
+/* A short side panel must leave the selection actions above the fixed nav. The
+   grid's fade padding otherwise consumes its last pixels before flex can shrink
+   it; put search and order on one row to return that space to the scroll area. */
+@media (max-height: 500px) {
+  .grid { padding-bottom: 0; }
+  #grid-empty { padding: 8px 12px; gap: 8px; overflow-y: auto; justify-content: flex-start; }
+  #grid-empty .empty-mark { display: none; }
+  .library-controls { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-bottom: 8px; }
+  .media-sort select { min-height: 38px; }
+  #media-sort-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  /* The edge light is the panel's one continuous animation; pausing beats blinking
+     it once and freezing on a random angle. */
+  .picker-edge::before { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .set-input,
+  .btn-primary,
+  .btn-accent,
+  .btn-outline,
+  .btn-quiet,
+  .btn-danger,
+  .picker-trigger,
+  .view-pill[aria-pressed="true"],
+  .seg > button[aria-pressed="true"],
+  .track { border: 1px solid ButtonText; }
+  .preview-play,
+  .tile-thumb.is-video::after,
+  .picker-list { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

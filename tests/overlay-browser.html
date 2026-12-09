@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>FaceScrap — overlay checks</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#18191a; color:#eee; font:14px/1.45 system-ui; }
+  header { height:60px; background:#242526; padding:18px 24px; border-bottom:1px solid #444; }
+  #results { position:fixed; top:80px; left:20px; width:260px; font-size:12px; }
+  #results li { margin:7px 0; }
+  #status { font-size:18px; }
+  #stage { position:fixed; left:calc(50% - 230px); top:120px; width:520px; height:500px; overflow:hidden; border-radius:8px; }
+  #stage img { display:block; width:100%; height:720px; transform:translateY(-90px); }
+  #stage video { display:block; width:100%; height:100%; background:linear-gradient(130deg,#073740,#558b9f); }
+  #note { position:fixed; bottom:20px; right:24px; max-width:460px; color:#aaa; }
+  #blocker { position:fixed; background:#333; color:#fff; padding:4px; z-index:999; }
+</style>
+<header>FaceScrap · Local download button checks</header>
+<aside id="results"><strong id="status">Running…</strong><ol id="checks"></ol></aside>
+<main id="stage"><img id="photo" alt="Cropped test image"></main>
+<p id="note">The button must stay inside the top-right corner of the visible content. This page downloads nothing and never contacts Facebook.</p>
+<script>
+  var isFbcdn = url => typeof url === 'string' && url.startsWith('data:image/');
+  var isStaticFbAsset = () => false;
+  var fbcdnBackgroundUrl = () => undefined;
+  var reelVideoId = el => el.getAttribute('data-video-id');
+  var storyCardMark2 = () => '';
+  var t = key => ({overlayDownload:'Download',overlayWorking:'Downloading',overlayDone:'Done',overlayFailed:'Error',overlayPickQuality:'Choose quality'})[key] || key;
+  var init_i18n = () => {}, init_media = () => {};
+  var __esm = spec => () => Object.values(spec)[0]();
+  // Retain only our own overlay root so browser assertions can inspect layout.
+  var testShadow;
+  var originalShadow = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function(options) {
+    const root = originalShadow.call(this, options);
+    if(this.id === 'vp-actions-root') testShadow = root;
+    return root;
+  };
+  const bundleScript = document.createElement('script');
+  bundleScript.src = '/overlay.js' + location.search;
+  bundleScript.onload = run;
+  document.head.append(bundleScript);
+  async function run() {
+    const list = document.getElementById('checks'), status = document.getElementById('status');
+    const stage = document.getElementById('stage'), photo = document.getElementById('photo');
+    const pause = () => new Promise(resolve => setTimeout(resolve, 170));
+    const svg = color => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="520" height="720"><defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="white" opacity=".25"/></pattern></defs><rect width="100%" height="100%" fill="${color}"/><rect width="100%" height="100%" fill="url(#grid)"/><circle cx="260" cy="360" r="115" fill="#aadfe0"/><path d="M170 420L240 285L280 350L330 305L365 420Z" fill="#1d6875"/></svg>`);
+    const check = (label, ok) => {
+      const li = document.createElement('li'); li.textContent = (ok ? '✓ ' : '✗ ') + label; list.append(li);
+      if (!ok) throw new Error(label);
+    };
+    const shown = () => testShadow?.querySelector('.wrap')?.getAttribute('data-show') === '1';
+    const trigger = () => testShadow.querySelector('.trigger');
+    const placed = () => {
+      const r = trigger().getBoundingClientRect(), crop = stage.getBoundingClientRect();
+      const clipRight=crop.left+stage.clientLeft+stage.clientWidth;
+      return shown() && Math.abs(r.right - (Math.min(innerWidth,clipRight)-12)) < 1 && Math.abs(r.top-(Math.max(0,crop.top)+12)) < 1 && r.width === 32 && r.height === 32;
+    };
+    let kind = 'image', deferred, downloads = 0, wrongIdentity = false;
+    const overlay = createDownloadOverlay({isAlive:()=>true,sendMessage:message => {
+      if (message.type === 'FACESCRAP_REQUEST_PLAYING_DOWNLOAD') { downloads++; return Promise.resolve({ok:true}); }
+      if (deferred) return deferred.promise;
+      return Promise.resolve({ok:true,anchor:wrongIdentity ? {...message.anchor,url:svg('#842c2c')} : message.anchor,media:{kind,labels:kind==='video'?['2160p','1440p','1080p','720p','480p','360p','240p']:[]}});
+    }});
+    try {
+      photo.src = svg('#287890'); await photo.decode();
+      await overlay.refresh(); await pause();
+      check('Cropped photo: button inside the corner', placed());
+      wrongIdentity=true; await overlay.refresh(); await pause();
+      check('Options for another photo are rejected even when the kind matches', !shown());
+      wrongIdentity=false; await overlay.refresh(); await pause();
+      stage.style.overflowY='auto'; stage.scrollTop=80; await pause();
+      check('Scrolling the container: button inside the crop', placed());
+      stage.scrollTop=0; stage.style.overflowY='hidden'; await pause();
+      const blocker = document.createElement('div'); blocker.id='blocker'; blocker.textContent='Menu';
+      const b = trigger().getBoundingClientRect();
+      Object.assign(blocker.style,{left:(b.left+22)+'px',top:(b.top-5)+'px',width:'55px',height:'25px'});
+      document.body.append(blocker); await pause();
+      check('A menu covering part of the corner hides the button', !shown());
+      blocker.remove(); await pause();
+      check('Closing the menu shows it again', placed());
+      stage.style.width='460px'; stage.style.height='440px'; await pause();
+      check('Resize without scrolling: position updated', placed());
+      photo.src=svg('#405f9e'); await photo.decode(); await pause();
+      check('Recycled image: previous button is not kept', !shown());
+      let resolve; deferred={promise:new Promise(r=>resolve=r)};
+      const pending=overlay.refresh(); photo.src=svg('#387559'); await photo.decode();
+      resolve({ok:true,media:{kind:'image',labels:[]}}); await pending; deferred=undefined;
+      check('Late response: not applied to another photo', !shown());
+      await overlay.refresh(); await pause();
+      check('New photo confirmed: the button returns', placed());
+      photo.remove(); const video=document.createElement('video'); stage.append(video); kind='video';
+      await overlay.refresh({mediaChanged:true}); await pause(); trigger().click(); await pause();
+      const m=testShadow.querySelector('.menu').getBoundingClientRect(), s=stage.getBoundingClientRect();
+      check('Video qualities stay within the visible bounds', m.width>0 && m.left>=Math.max(0,s.left) && m.bottom<=Math.min(innerHeight,s.bottom) && placed());
+      check('Opening qualities starts no download', downloads===0);
+      stage.style.height='130px'; await pause();
+      const small=testShadow.querySelector('.menu').getBoundingClientRect();
+      check('Quality menu fits a short container', small.bottom<=stage.getBoundingClientRect().bottom);
+      overlay.dispose(); await pause();
+      check('Button fully cleaned up', !document.getElementById('vp-actions-root'));
+      status.textContent='13 checks passed'; status.dataset.result='passed';
+      // Leave a representative photo for visual inspection after assertions.
+      video.remove(); stage.append(photo); stage.style.width='520px'; stage.style.height='500px'; kind='image';
+      const preview=createDownloadOverlay({isAlive:()=>true,sendMessage:message=>Promise.resolve({ok:true,anchor:message.anchor,media:{kind:'image',labels:[]}})});
+      await preview.refresh();
+    } catch(error) {
+      status.textContent='Failed: '+error.message; status.dataset.result='failed';
+      overlay.dispose();
+    }
+  }
+</script>
+</html>

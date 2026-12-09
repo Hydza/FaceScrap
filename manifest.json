@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extensionName__",
+  "default_locale": "en",
+  "author": "Hydza",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "description": "__MSG_extensionDescription__",
+  "action": {
+    "default_title": "__MSG_extensionActionTitle__"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "commands": {
+    "download-playing": {
+      "suggested_key": { "default": "Alt+Shift+D" },
+      "description": "__MSG_commandDownloadPlaying__"
+    }
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "permissions": [
+    "webRequest",
+    "webNavigation",
+    "scripting",
+    "storage",
+    "downloads",
+    "declarativeNetRequestWithHostAccess",
+    "offscreen",
+    "sidePanel"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' https://*.fbcdn.net data:; media-src blob: https://fbcdn.net https://*.fbcdn.net"
+  },
+  "host_permissions": [
+    "https://*.facebook.com/*",
+    "https://*.fbcdn.net/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "fbcdn_referer",
+        "enabled": false,
+        "path": "rules/referer-rules.json"
+      }
+    ]
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

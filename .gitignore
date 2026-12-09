@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+artifacts/
+/releases/
+*.zip
+
+# Logs
+*.log
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+
+# Editor / tool state, machine-local
+.codegraph
+.fallow/
+.omx/
+.serena/
+*.tmp
